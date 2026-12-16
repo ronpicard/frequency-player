@@ -40,9 +40,12 @@ export function App() {
   })
   const [snap, setSnap] = useState(() => load('fp.snap') === '1')
   const [playing, setPlaying] = useState(false)
+  const [recentTones, setRecentTones] = useState<number[]>([])
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
   const voice = useMemo(() => new ToneVoice(), [])
+  const hzRef = useRef(hz)
+  hzRef.current = hz
   const playingRef = useRef(playing)
   playingRef.current = playing
 
@@ -65,7 +68,22 @@ export function App() {
     return () => window.clearTimeout(t)
   }, [hz, a4, waveform, volume, snap])
 
+  const rememberTone = useCallback((frequency: number) => {
+    setRecentTones((tones) => {
+      const displayFrequency = formatHz(frequency)
+      if (tones[0] === frequency) return tones
+      return [frequency, ...tones.filter((tone) => formatHz(tone) !== displayFrequency)].slice(0, 4)
+    })
+  }, [])
+
+  useEffect(() => {
+    if (!playing) return
+    const timer = window.setTimeout(() => rememberTone(hz), 400)
+    return () => window.clearTimeout(timer)
+  }, [playing, hz, rememberTone])
+
   const toggle = useCallback(() => {
+    rememberTone(hzRef.current)
     if (playingRef.current) {
       voice.stop()
       setPlaying(false)
@@ -73,12 +91,13 @@ export function App() {
       void voice.start()
       setPlaying(true)
     }
-  }, [voice])
+  }, [voice, rememberTone])
 
   const pressKey = (midi: number) => {
     const target = midiToFrequency(midi, a4)
     setHz(target)
     if (!playingRef.current) void voice.pluck(target, 1.2)
+    rememberTone(target)
   }
 
   const step = (fn: (h: number) => number) => setHzState((h) => clampHz(fn(h)))
@@ -88,8 +107,9 @@ export function App() {
       const el = e.target as HTMLElement
       if (el.closest('input, select, textarea, [role="slider"]')) return
       if (e.key === ' ') {
+        if (el.closest('button, summary, a, [role="button"]')) return
         e.preventDefault()
-        toggle()
+        if (!e.repeat) toggle()
       } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
         e.preventDefault()
         const dir = e.key === 'ArrowUp' ? 1 : -1
@@ -133,7 +153,7 @@ export function App() {
       </header>
 
       <main className="layout">
-        <div className="layout__primary">
+
         <section className={`hero ${playing ? 'hero--playing' : ''}`}>
           <div className="hero__note">
             <span className="hero__label">
@@ -151,6 +171,7 @@ export function App() {
             // Not a <form>: sandboxed embeds without allow-forms would swallow Enter.
             <div className="hero__edit">
               <input
+                onFocus={(event) => event.currentTarget.select()}
                 autoFocus
                 inputMode="decimal"
                 enterKeyHint="done"
@@ -174,67 +195,28 @@ export function App() {
                 setDraft(formatHz(hz))
                 setEditing(true)
               }}
-              aria-label={`${formatHz(hz)} hertz. Tap to type a frequency`}
+              aria-label={`Edit frequency, ${formatHz(hz)} hertz`}
             >
               {formatHz(hz)}
               <span>Hz</span>
             </button>
           )}
+          {editing && parseHz(draft) === null && <p className="hint" role="alert">Enter a number from 20 to 20,000 Hz.</p>}
+          {!editing && (
+            <button className="chip" type="button" onClick={() => {
+              setDraft(formatHz(hz))
+              setEditing(true)
+            }}>
+              Enter frequency
+            </button>
+          )}
           <Scope hz={hz} waveform={waveform} playing={playing} />
           <Ruler hz={hz} a4={a4} snap={snap} onChange={setHz} />
-          <p className="hint">Drag the dial · tap the number to type · tap a key to jump</p>
+          <p className="hint tone-guide">Drag the dial or enter a frequency, then press Play for a continuous tone. Piano keys preview notes.</p>
         </section>
-
-        <section className="steps" aria-label="Fine tuning">
-          <RepeatButton label="Down one octave" onStep={() => step((h) => h / 2)}>
-            ÷2
-          </RepeatButton>
-          <RepeatButton label="Down one semitone" onStep={() => step((h) => shiftSemitones(h, -1))}>
-            −½
-          </RepeatButton>
-          <RepeatButton label="Down 1 hertz" onStep={() => step((h) => roundHz(h - 1))}>
-            −1
-          </RepeatButton>
-          <RepeatButton label="Down 0.1 hertz" onStep={() => step((h) => roundHz(h - 0.1))}>
-            −.1
-          </RepeatButton>
-          <RepeatButton label="Up 0.1 hertz" onStep={() => step((h) => roundHz(h + 0.1))}>
-            +.1
-          </RepeatButton>
-          <RepeatButton label="Up 1 hertz" onStep={() => step((h) => roundHz(h + 1))}>
-            +1
-          </RepeatButton>
-          <RepeatButton label="Up one semitone" onStep={() => step((h) => shiftSemitones(h, 1))}>
-            +½
-          </RepeatButton>
-          <RepeatButton label="Up one octave" onStep={() => step((h) => h * 2)}>
-            ×2
-          </RepeatButton>
-        </section>
-
-        <section className="sweep" aria-label="Frequency range">
-          <input
-            type="range"
-            min={0}
-            max={SLIDER_STEPS}
-            step={1}
-            value={hzToSlider(hz)}
-            onChange={(e) => setHz(roundHz(sliderToHz(Number(e.target.value))))}
-            aria-label="Frequency, 20 hertz to 20 kilohertz"
-            aria-valuetext={`${formatHz(hz)} hertz`}
-          />
-          <div className="sweep__scale" aria-hidden="true">
-            {[20, 100, 1000, 10000, 20000].map((v) => (
-              <span key={v} style={{ left: `${(hzToSlider(v) / SLIDER_STEPS) * 100}%` }}>
-                {v >= 1000 ? `${v / 1000}k` : v}
-              </span>
-            ))}
-          </div>
-        </section>
-        </div>
 
         <div className="transport">
-          <button type="button" className={`playbtn ${playing ? 'playbtn--on' : ''}`} onClick={toggle} aria-pressed={playing}>
+          <button type="button" className={`playbtn ${playing ? 'playbtn--on' : ''}`} onClick={toggle} aria-label={playing ? 'Stop tone' : 'Play tone'}>
             <span aria-hidden="true">{playing ? '■' : '▶'}</span>
             {playing ? 'Stop' : 'Play'}
           </button>
@@ -259,7 +241,7 @@ export function App() {
               ))}
             </div>
             <label className="volume">
-              <span aria-hidden="true">🔈</span>
+              <span>Volume</span>
               <input
                 type="range"
                 min={0}
@@ -274,6 +256,48 @@ export function App() {
           </div>
         </div>
 
+        <section className="steps" aria-label="Fine tuning">
+          <div className="step-group" role="group" aria-label="Octave">
+            <RepeatButton label="Down one octave" onStep={() => step((h) => h / 2)}>−1 octave</RepeatButton>
+            <RepeatButton label="Up one octave" onStep={() => step((h) => h * 2)}>+1 octave</RepeatButton>
+          </div>
+          <div className="step-group" role="group" aria-label="Semitone">
+            <RepeatButton label="Down one semitone" onStep={() => step((h) => shiftSemitones(h, -1))}>−1 semitone</RepeatButton>
+            <RepeatButton label="Up one semitone" onStep={() => step((h) => shiftSemitones(h, 1))}>+1 semitone</RepeatButton>
+          </div>
+          <div className="step-group" role="group" aria-label="Whole hertz">
+            <RepeatButton label="Down 1 hertz" onStep={() => step((h) => roundHz(h - 1))}>−1 Hz</RepeatButton>
+            <RepeatButton label="Up 1 hertz" onStep={() => step((h) => roundHz(h + 1))}>+1 Hz</RepeatButton>
+          </div>
+          <div className="step-group" role="group" aria-label="Tenths of a hertz">
+            <RepeatButton label="Down 0.1 hertz" onStep={() => step((h) => roundHz(h - 0.1))}>−0.1 Hz</RepeatButton>
+            <RepeatButton label="Up 0.1 hertz" onStep={() => step((h) => roundHz(h + 0.1))}>+0.1 Hz</RepeatButton>
+          </div>
+        </section>
+
+        <details className="tools-drawer">
+          <summary>Frequency sweep</summary>
+          <section className="sweep" aria-label="Frequency range">
+          <input
+            type="range"
+            min={0}
+            max={SLIDER_STEPS}
+            step={1}
+            value={hzToSlider(hz)}
+            onChange={(e) => setHz(roundHz(sliderToHz(Number(e.target.value))))}
+            aria-label="Frequency, 20 hertz to 20 kilohertz"
+            aria-valuetext={`${formatHz(hz)} hertz`}
+          />
+          <div className="sweep__scale" aria-hidden="true">
+            {[20, 100, 1000, 10000, 20000].map((v) => (
+              <span key={v} style={{ left: `${(hzToSlider(v) / SLIDER_STEPS) * 100}%` }}>
+                {v >= 1000 ? `${v / 1000}k` : v}
+              </span>
+            ))}
+          </div>
+          </section>
+        </details>
+
         <section className="keyboard" aria-label="Notes">
           <div className="keyboard__head">
             <h2>Notes</h2>
@@ -286,11 +310,35 @@ export function App() {
         </section>
 
         <section className="presets" aria-label="Presets">
+          <h2>Quick picks</h2>
+          <button type="button" className="chip" onClick={() => setHz(a4)}>Reset to A4</button>
           {PRESETS.map((p) => (
             <button key={p.label} type="button" className={`chip ${Math.abs(hz - p.hz) < 0.005 ? 'chip--on' : ''}`} onClick={() => setHz(p.hz)}>
               {p.label}
             </button>
           ))}
+        </section>
+        <section className="recent-tones" aria-labelledby="recent-tones-heading">
+          <h2 id="recent-tones-heading">Recent tones</h2>
+          {recentTones.length === 0 ? (
+            <p>Play a tone or preview a piano key to add it here.</p>
+          ) : (
+            <div className="presets">
+              {recentTones.map((frequency) => {
+                const recentNote = readNote(frequency, a4)!
+                return (
+                  <button
+                    key={frequency}
+                    type="button"
+                    className="chip"
+                    onClick={() => setHz(frequency)}
+                  >
+                    {recentNote.label} · {formatHz(frequency)} Hz
+                  </button>
+                )
+              })}
+            </div>
+          )}
         </section>
       </main>
 

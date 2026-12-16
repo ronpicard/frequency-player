@@ -2,6 +2,12 @@
 
 All notable changes to Frequency Player are documented in this file, following the [Keep a Changelog](https://keepachangelog.com/) format.
 
+## [Unreleased]
+
+### Added
+
+- Enter a frequency directly, make labeled pitch adjustments, reset to the selected A4 or recall the last four tones played during a session.
+
 ## [1.2.0] - 2026-11-07
 
 ### Changed

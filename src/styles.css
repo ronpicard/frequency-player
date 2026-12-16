@@ -536,35 +536,6 @@ main {
   max-width: 46vw;
 }
 
-@media (max-width: 560px) {
-  .steps {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
-  .transport {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .playbtn {
-    width: 100%;
-    height: 64px;
-    border-radius: 999px;
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    font-size: 1.15rem;
-  }
-
-  .playbtn span {
-    font-size: 1.2rem;
-  }
-
-  .brand {
-    font-size: 1.1rem;
-  }
-}
-
 /* ---- Suite switcher, shared by the three music apps ---- */
 
 .suite {
@@ -620,198 +591,75 @@ a.suite__item:hover {
   grid-area: control;
 }
 
-.layout,
-.layout__primary,
-.layout__secondary {
+.layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  align-content: start;
+  grid-template-areas:
+    'hero'
+    'transport'
+    'steps'
+    'sweep'
+    'keyboard'
+    'presets'
+    'recent';
+  gap: 14px;
+  align-items: start;
 }
 
-@media (max-width: 639px) {
+.layout__primary { display: contents; }
+.hero { grid-area: hero; }
+.transport { grid-area: transport; }
+.steps { grid-area: steps; }
+.tools-drawer { grid-area: sweep; }
+.keyboard { grid-area: keyboard; }
+.layout > .presets { grid-area: presets; }
+.recent-tones { grid-area: recent; }
+
+@media (max-width: 699px) {
   .topbar {
-    grid-template-columns: auto 1fr;
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
       'brand control'
       'suite suite';
-    gap: 10px;
-  }
-
-  .topbar > :last-child {
-    justify-self: end;
+    gap: 8px;
+    margin-bottom: 12px;
   }
 
   .topbar .suite {
     justify-self: stretch;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     text-align: center;
   }
 
-}
-
-.wave__label {
-  display: none;
-}
-
-@media (max-width: 559px) {
-  .layout .keyboard {
-    order: 1;
+  .brand {
+    font-size: clamp(1rem, 4vw, 1.25rem);
   }
 
-  .layout .presets {
-    order: 2;
-  }
-
-  /* Playback stays in reach at the bottom of the screen while you scroll. */
-  .transport {
-    order: 3;
-    position: sticky;
-    bottom: max(8px, env(safe-area-inset-bottom));
-    z-index: 5;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 10px;
-    padding: 10px;
-    background: color-mix(in srgb, var(--panel) 88%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 12px 40px -8px rgba(0, 0, 0, 0.7);
-  }
-
-  .transport .playbtn {
-    grid-column: 1 / -1;
-    height: 52px;
-  }
-
-  .transport .controls {
-    grid-column: 1 / -1;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: 10px;
-  }
-
-  .transport .waves {
-    grid-template-columns: repeat(4, 40px);
-  }
-
-  .transport .wave {
-    height: 40px;
-  }
-
-  .volume output {
-    display: none;
+  .suite__item {
+    padding-inline: 4px;
   }
 }
 
 @media (min-width: 960px) {
   .app {
     max-width: 1180px;
-    padding-left: 32px;
-    padding-right: 32px;
+    padding-inline: 32px;
   }
 
   .layout {
     grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
     grid-template-areas:
-      'primary transport'
-      'primary presets'
+      'hero transport'
+      'steps presets'
+      'sweep recent'
       'keyboard keyboard';
-    grid-template-rows: auto 1fr auto;
-    gap: 20px 24px;
-    align-items: start;
+    gap: 18px 24px;
   }
 
-  .layout__primary {
-    grid-area: primary;
-  }
-
-  .transport {
-    grid-area: transport;
-    flex-direction: column;
-    align-items: stretch;
-    padding: 20px;
-  }
-
-  .presets {
-    grid-area: presets;
-    justify-content: flex-start;
-    align-content: flex-start;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 16px;
-  }
-
-  .presets::before {
-    content: 'Presets';
-    flex-basis: 100%;
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 4px;
-  }
-
-  .keyboard {
-    grid-area: keyboard;
-  }
-
-  .playbtn {
-    width: 100%;
-    height: 72px;
-    border-radius: 999px;
-    display: flex;
-    justify-content: center;
-    gap: 12px;
-    font-size: 1.25rem;
-  }
-
-  .playbtn span {
-    font-size: 1.3rem;
-  }
-
-  .waves {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .wave {
-    height: 52px;
-    display: flex;
-    justify-content: center;
-    gap: 8px;
-  }
-
-  .wave__label {
-    display: inline;
-    font-size: 0.85rem;
-    color: var(--muted);
-  }
-
-  .wave--on .wave__label {
-    color: var(--accent);
-  }
-
-  .hero {
-    padding: 24px;
-  }
-
-  .hero__hz,
-  .hero__edit {
-    font-size: 6.5rem;
-  }
-
-  .ruler {
-    height: 88px;
-  }
-
-  .piano__keys {
-    height: 180px;
-  }
+  .hero { padding: 24px; }
+  .piano__keys { height: 180px; }
 }
-
 
 /* ---- Theme: vivid, high-contrast layer over the base styles ---- */
 
@@ -1103,29 +951,225 @@ h2 {
   accent-color: var(--accent);
 }
 
-@media (min-width: 960px) {
-  .presets {
-    background: linear-gradient(180deg, #172036, var(--panel) 60%);
-    border-color: color-mix(in srgb, var(--accent) 16%, var(--line));
-  }
-
-  .presets::before {
-    color: color-mix(in srgb, var(--accent) 55%, var(--text));
-  }
-
-  .scope {
-    height: 80px;
-  }
-}
-
-@media (max-width: 559px) {
-  .transport {
-    background: color-mix(in srgb, #121829 86%, transparent);
-    border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
-  }
-}
-
 .ruler__cursor {
   bottom: auto;
   height: 34px;
+}
+
+/* Instrument controls */
+.hero__hz,
+.hero__edit {
+  gap: 0.16em;
+  min-height: 1.16em;
+  padding: 0;
+  margin: 2px 0 6px;
+  font-size: clamp(2.8rem, 13vw, 5.5rem);
+}
+
+.hero__edit input {
+  width: 8ch;
+  max-width: calc(100% - 1.1em);
+  min-width: 0;
+}
+
+.hero__note {
+  gap: 6px 10px;
+}
+
+.hero > .chip {
+  min-height: 36px;
+}
+
+.scope {
+  height: 54px;
+  margin: 0 0 6px;
+}
+
+.tone-guide {
+  max-width: 48ch;
+  margin-inline: auto;
+  line-height: 1.45;
+}
+
+.transport {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.playbtn {
+  width: 100%;
+  height: 54px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.playbtn span {
+  font-size: 1.15rem;
+}
+
+.controls {
+  gap: 10px;
+}
+
+.volume {
+  grid-row: 1;
+  font-size: 0.85rem;
+}
+
+.volume input {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  margin: 0;
+}
+
+.volume output {
+  flex: 0 0 3.2em;
+}
+
+.waves {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.wave {
+  height: auto;
+  min-height: 44px;
+  padding: 4px;
+}
+
+.wave__label {
+  font-size: 0.7rem;
+}
+
+.steps {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.step-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.step {
+  min-height: 44px;
+  padding: 4px 1px;
+  border-radius: 8px;
+  font-size: clamp(0.72rem, 2.4vw, 0.9rem);
+  line-height: 1.2;
+}
+
+.tools-drawer,
+.layout > .presets,
+.recent-tones {
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--accent) 16%, var(--line));
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, #172036, var(--panel) 60%);
+}
+
+.tools-drawer summary {
+  padding: 14px 16px;
+  border-radius: inherit;
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tools-drawer summary:focus-visible,
+.piano:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.tools-drawer .sweep {
+  padding-top: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.sweep input {
+  display: block;
+  margin: 0;
+}
+
+.layout > .presets,
+.recent-tones {
+  padding: 14px;
+}
+
+.presets {
+  justify-content: flex-start;
+}
+
+.presets .chip {
+  min-height: 40px;
+}
+
+.recent-tones p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.pkey:focus-visible {
+  outline-offset: -3px;
+  outline-color: #6336bd;
+}
+
+@media (max-width: 559px) {
+  .app {
+    padding-inline: 10px;
+  }
+
+  .topbar .select select {
+    padding-left: 10px;
+    padding-right: 29px;
+    background-position: right 8px center;
+    font-size: 0.85rem;
+  }
+
+  .hero,
+  .transport {
+    padding: 10px;
+  }
+
+  .scope {
+    height: 38px;
+  }
+
+  .ruler {
+    height: 61px;
+  }
+
+  .ruler__tick span {
+    top: 35px;
+  }
+
+  .transport {
+    gap: 8px;
+  }
+
+  .playbtn {
+    height: 46px;
+  }
+
+  .steps {
+    padding: 8px;
+  }
+}
+.layout > .presets h2 {flex-basis:100%;margin-bottom:2px}
+@media(min-width:960px){
+ .layout{grid-template-areas:"hero transport" "hero presets" "hero recent" "steps recent" "sweep recent" "keyboard keyboard";grid-template-rows:auto auto 1fr auto auto auto}
+ .recent-tones{align-self:start}
 }

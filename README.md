@@ -6,18 +6,19 @@ Frequency Player is a tone and frequency generator that runs in the browser. Pla
 
 - Press **Play** to start the tone and **Stop** to end it. Changes apply while it plays, smoothly and without clicks.
 - **Tuning dial:** drag the strip of note names left or right. Every note is 56 pixels apart, so small drags make fine changes; flick it and it glides. With **Snap dial to notes** on, the dial settles on the nearest note when you let go. The mouse wheel and the arrow keys also turn it (Shift for 1-cent steps).
-- **Type a frequency:** tap the big number, type a value such as `440`, `1000 Hz`, or `2.5k`, and press Enter.
-- **Step buttons:** `÷2` and `×2` jump an octave, `−½` and `+½` a semitone, and `−1`, `−.1`, `+.1`, `+1` change by hertz. Hold a button to repeat.
-- **Range slider:** sweeps the full 20 Hz–20 kHz range on a logarithmic scale, so every octave gets the same length.
+- Select **Enter frequency** or tap the large frequency readout, type a value such as `440`, `1000 Hz`, or `2.5k`, and press Enter.
+- Use **−1 octave** and **+1 octave**, **−1 semitone** and **+1 semitone**, **−1 Hz** and **+1 Hz**, or **−0.1 Hz** and **+0.1 Hz** to adjust the pitch. Hold a step button to repeat.
+- Open the **Frequency sweep** drawer to use the range slider. It covers 20 Hz–20 kHz on a logarithmic scale, so every octave gets the same length.
 - **Piano:** all 88 keys, A0 to C8. Tap a key to set its exact frequency. When the tone is stopped, a tap also plays a short preview. The keyboard scrolls to follow the current note.
 - **Scope:** the wave under the frequency shows the current waveform; it scrolls while the tone plays and shows more cycles the higher the pitch.
 - **Note readout:** the note name and octave nearest the current frequency, its offset in cents, and **Snap to** for jumping to that exact note.
-- The menu at the top sets the reference pitch for A4 (415, 432, 435, 440, 442, or 444 Hz), which changes every note frequency.
+- The menu at the top sets the reference pitch for A4 (415, 432, 435, 440, 442, or 444 Hz), which changes every note frequency. Select **Reset to A4** to return to that calibrated frequency.
 - Presets jump to common test tones: 60 Hz mains hum, middle C, 432 Hz, A440, 1 kHz, and 10 kHz.
-- Keyboard: Space plays and stops, Up and Down move a semitone (Shift for an octave), Left and Right move 1 Hz (Shift for 0.1 Hz).
+- **Recent tones** lists up to four recently played tones or piano previews. Select an entry to restore its frequency.
+- Press Space to play or stop when focus is outside buttons, links, the sweep drawer toggle, and form controls. Up and Down move a semitone (Shift for an octave), and Left and Right move 1 Hz (Shift for 0.1 Hz).
 - Frequency, waveform, volume, snap, and reference pitch are remembered between visits.
 - **App switcher:** the links at the top open the sibling tools, Instrument Tuner (Tuner) and Pitch Tracker (Pitch).
-- **Layout:** on phones the play button, waveforms, and volume stay pinned to the bottom of the screen; on desktops they sit in a column beside the dial and the piano spans the full width.
+- **Layout:** on phones the play button, volume and waveforms follow the dial; on desktops they sit in a column beside the dial and the piano spans the full width.
 
 Start at a low volume. High frequencies and loud tones can damage hearing and small speakers, and many phone and laptop speakers cannot reproduce frequencies below about 100 Hz.
 
